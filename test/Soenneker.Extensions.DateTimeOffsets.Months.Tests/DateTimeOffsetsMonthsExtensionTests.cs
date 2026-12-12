@@ -101,8 +101,7 @@ public sealed class DateTimeOffsetsMonthsExtensionTests : UnitTest
     {
         // 2024-03-15 19:30 UTC = 2024-03-15 14:30 -05:00
         var utcInstant = new DateTimeOffset(2024, 3, 15, 19, 30, 0, TimeSpan.Zero);
-        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "Eastern Standard Time" : "America/New_York");
+        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
 
         DateTimeOffset result = utcInstant.ToStartOfTzMonth(tz);
 
@@ -119,8 +118,7 @@ public sealed class DateTimeOffsetsMonthsExtensionTests : UnitTest
     public void ToEndOfTzMonth_returns_utc_end_of_month_in_specified_time_zone()
     {
         var utcInstant = new DateTimeOffset(2024, 3, 15, 19, 30, 0, TimeSpan.Zero);
-        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "Eastern Standard Time" : "America/New_York");
+        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
 
         DateTimeOffset result = utcInstant.ToEndOfTzMonth(tz);
 
@@ -134,8 +132,7 @@ public sealed class DateTimeOffsetsMonthsExtensionTests : UnitTest
     public void ToStartOfPreviousTzMonth_returns_utc_start_of_previous_month_in_tz()
     {
         var utcInstant = new DateTimeOffset(2024, 3, 15, 19, 30, 0, TimeSpan.Zero);
-        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "Eastern Standard Time" : "America/New_York");
+        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
 
         DateTimeOffset result = utcInstant.ToStartOfPreviousTzMonth(tz);
 
@@ -152,8 +149,7 @@ public sealed class DateTimeOffsetsMonthsExtensionTests : UnitTest
     public void ToEndOfPreviousTzMonth_returns_utc_end_of_previous_month_in_tz()
     {
         var utcInstant = new DateTimeOffset(2024, 3, 15, 19, 30, 0, TimeSpan.Zero);
-        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "Eastern Standard Time" : "America/New_York");
+        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
 
         DateTimeOffset result = utcInstant.ToEndOfPreviousTzMonth(tz);
 
@@ -167,8 +163,7 @@ public sealed class DateTimeOffsetsMonthsExtensionTests : UnitTest
     public void ToStartOfNextTzMonth_returns_utc_start_of_next_month_in_tz()
     {
         var utcInstant = new DateTimeOffset(2024, 3, 15, 19, 30, 0, TimeSpan.Zero);
-        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "Eastern Standard Time" : "America/New_York");
+        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
 
         DateTimeOffset result = utcInstant.ToStartOfNextTzMonth(tz);
 
@@ -182,8 +177,7 @@ public sealed class DateTimeOffsetsMonthsExtensionTests : UnitTest
     public void ToEndOfNextTzMonth_returns_utc_end_of_next_month_in_tz()
     {
         var utcInstant = new DateTimeOffset(2024, 3, 15, 19, 30, 0, TimeSpan.Zero);
-        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "Eastern Standard Time" : "America/New_York");
+        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
 
         DateTimeOffset result = utcInstant.ToEndOfNextTzMonth(tz);
 
@@ -349,8 +343,7 @@ public sealed class DateTimeOffsetsMonthsExtensionTests : UnitTest
     [Test]
     public void ToEndOfTzMonth_DST_should_equal_last_tick_of_month_in_timezone()
     {
-        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "Eastern Standard Time" : "America/New_York");
+        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
         // March 2024: instant in the middle of the month
         var utcInstant = new DateTimeOffset(2024, 3, 15, 19, 30, 0, TimeSpan.Zero);
 
@@ -375,8 +368,7 @@ public sealed class DateTimeOffsetsMonthsExtensionTests : UnitTest
     [Test]
     public void ToStartOfNextTzMonth_DST_should_equal_first_tick_of_next_month_in_timezone()
     {
-        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "Eastern Standard Time" : "America/New_York");
+        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
         var utcInstant = new DateTimeOffset(2024, 3, 15, 19, 30, 0, TimeSpan.Zero);
 
         var april1Local = new DateTime(2024, 4, 1, 0, 0, 0, DateTimeKind.Unspecified);
@@ -399,8 +391,7 @@ public sealed class DateTimeOffsetsMonthsExtensionTests : UnitTest
     [Test]
     public void ToEndOfNextTzMonth_DST_should_equal_last_tick_of_next_month_in_timezone()
     {
-        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "Eastern Standard Time" : "America/New_York");
+        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
         var utcInstant = new DateTimeOffset(2024, 3, 15, 19, 30, 0, TimeSpan.Zero);
 
         var lastSecondApril30 = new DateTime(2024, 4, 30, 23, 59, 59, DateTimeKind.Unspecified);
@@ -423,8 +414,7 @@ public sealed class DateTimeOffsetsMonthsExtensionTests : UnitTest
     [Test]
     public void ToEndOfPreviousTzMonth_DST_should_equal_last_tick_of_previous_month_in_timezone()
     {
-        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "Eastern Standard Time" : "America/New_York");
+        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
         var utcInstant = new DateTimeOffset(2024, 3, 15, 19, 30, 0, TimeSpan.Zero);
 
         var lastSecondFeb29 = new DateTime(2024, 2, 29, 23, 59, 59, DateTimeKind.Unspecified);
@@ -446,8 +436,7 @@ public sealed class DateTimeOffsetsMonthsExtensionTests : UnitTest
     [Test]
     public void ToStartOfPreviousTzMonth_returns_first_tick_of_previous_month_in_timezone()
     {
-        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById(
-            OperatingSystem.IsWindows() ? "Eastern Standard Time" : "America/New_York");
+        TimeZoneInfo tz = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
         var utcInstant = new DateTimeOffset(2024, 3, 15, 19, 30, 0, TimeSpan.Zero);
 
         var feb1Local = new DateTime(2024, 2, 1, 0, 0, 0, DateTimeKind.Unspecified);

@@ -36,7 +36,7 @@ Available operations are `ToStartOfMonth()`, `ToEndOfMonth()`, `ToStartOfPreviou
 Use the `Tz` methods when the input represents an instant and the month must be determined in a particular time zone. The result always has a zero offset.
 
 ```csharp
-TimeZoneInfo eastern = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
+TimeZoneInfo eastern = TimeZoneInfo.FindSystemTimeZoneById("America/New_York");
 var instant = new DateTimeOffset(2024, 3, 15, 19, 30, 0, TimeSpan.Zero);
 
 DateTimeOffset startUtc = instant.ToStartOfTzMonth(eastern);
