@@ -151,13 +151,10 @@ public static class DateTimeOffsetsMonthsExtension
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static DateTimeOffset ToStartOfTzMonthAtOffset(this DateTimeOffset utcInstant, TimeZoneInfo tz, int monthOffset)
     {
-        // Normalize to UTC instant once, then work in DateTime to avoid extra DateTimeOffset conversions.
-        DateTime utcDt = utcInstant.UtcDateTime;
-        if (utcDt.Kind != DateTimeKind.Utc)
-            utcDt = utcInstant.ToUniversalTime().UtcDateTime;
+        if (ReferenceEquals(tz, TimeZoneInfo.Utc))
+            return utcInstant.ToUniversalTime().ToStartOfMonth().AddMonths(monthOffset);
 
-        // Local wall-clock representation in tz, used only for Year/Month selection.
-        DateTime local = TimeZoneInfo.ConvertTimeFromUtc(utcDt, tz);
+        DateTime local = TimeZoneInfo.ConvertTimeFromUtc(utcInstant.UtcDateTime, tz);
 
         // Month boundary as *local* wall time (00:00 on the 1st), then offset months.
         DateTime localStart = new(local.Year, local.Month, 1, 0, 0, 0, DateTimeKind.Unspecified);
