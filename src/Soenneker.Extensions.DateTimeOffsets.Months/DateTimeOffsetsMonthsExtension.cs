@@ -20,7 +20,11 @@ public static class DateTimeOffsetsMonthsExtension
     [Pure]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTimeOffset ToStartOfMonth(this DateTimeOffset dateTimeOffset)
-        => new(dateTimeOffset.Year, dateTimeOffset.Month, 1, 0, 0, 0, dateTimeOffset.Offset);
+    {
+        DateTime date = dateTimeOffset.Date;
+        long ticks = date.Ticks - (date.Day - 1) * TimeSpan.TicksPerDay;
+        return new DateTimeOffset(ticks, dateTimeOffset.Offset);
+    }
 
     /// <summary>
     /// Returns the end of the month containing <paramref name="dateTimeOffset"/>.
@@ -152,7 +156,10 @@ public static class DateTimeOffsetsMonthsExtension
     private static DateTimeOffset ToStartOfTzMonthAtOffset(this DateTimeOffset utcInstant, TimeZoneInfo tz, int monthOffset)
     {
         if (ReferenceEquals(tz, TimeZoneInfo.Utc))
-            return utcInstant.ToUniversalTime().ToStartOfMonth().AddMonths(monthOffset);
+        {
+            DateTimeOffset start = utcInstant.ToUniversalTime().ToStartOfMonth();
+            return monthOffset == 0 ? start : start.AddMonths(monthOffset);
+        }
 
         DateTime local = TimeZoneInfo.ConvertTimeFromUtc(utcInstant.UtcDateTime, tz);
 
