@@ -36,7 +36,7 @@ public static class DateTimeOffsetsMonthsExtension
     [Pure]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTimeOffset ToEndOfMonth(this DateTimeOffset dateTimeOffset)
-        => dateTimeOffset.ToStartOfMonth().AddMonths(1).AddTicks(-_oneTick);
+        => ShiftMonthStart(dateTimeOffset, 1).AddTicks(-_oneTick);
 
     /// <summary>
     /// Returns the start of the next month relative to <paramref name="dateTimeOffset"/>.
@@ -45,7 +45,7 @@ public static class DateTimeOffsetsMonthsExtension
     [Pure]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTimeOffset ToStartOfNextMonth(this DateTimeOffset dateTimeOffset)
-        => dateTimeOffset.ToStartOfMonth().AddMonths(1);
+        => ShiftMonthStart(dateTimeOffset, 1);
 
     /// <summary>
     /// Returns the start of the previous month relative to <paramref name="dateTimeOffset"/>.
@@ -54,7 +54,7 @@ public static class DateTimeOffsetsMonthsExtension
     [Pure]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTimeOffset ToStartOfPreviousMonth(this DateTimeOffset dateTimeOffset)
-        => dateTimeOffset.ToStartOfMonth().AddMonths(-1);
+        => ShiftMonthStart(dateTimeOffset, -1);
 
     /// <summary>
     /// Returns the end of the previous month relative to <paramref name="dateTimeOffset"/>.
@@ -78,7 +78,7 @@ public static class DateTimeOffsetsMonthsExtension
     [Pure]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static DateTimeOffset ToEndOfNextMonth(this DateTimeOffset dateTimeOffset)
-        => dateTimeOffset.ToStartOfMonth().AddMonths(2).AddTicks(-_oneTick);
+        => ShiftMonthStart(dateTimeOffset, 2).AddTicks(-_oneTick);
 
     /// <summary>
     /// Computes the start of the month in <paramref name="tz"/> that contains the instant <paramref name="utcInstant"/>,
@@ -157,8 +157,8 @@ public static class DateTimeOffsetsMonthsExtension
     {
         if (ReferenceEquals(tz, TimeZoneInfo.Utc))
         {
-            DateTimeOffset start = utcInstant.ToUniversalTime().ToStartOfMonth();
-            return monthOffset == 0 ? start : start.AddMonths(monthOffset);
+            DateTimeOffset utc = utcInstant.ToUniversalTime();
+            return monthOffset == 0 ? utc.ToStartOfMonth() : ShiftMonthStart(utc, monthOffset);
         }
 
         DateTime local = TimeZoneInfo.ConvertTimeFromUtc(utcInstant.UtcDateTime, tz);
@@ -168,6 +168,20 @@ public static class DateTimeOffsetsMonthsExtension
         if (monthOffset != 0)
             localStart = localStart.AddMonths(monthOffset);
 
+        if (ReferenceEquals(_lastBoundary.Zone, tz) && _lastBoundary.Local == localStart)
+            return _lastBoundary.Utc;
+
+        DateTimeOffset resolved = ResolveUncached(localStart, tz);
+        _lastBoundary = (tz, localStart, resolved);
+        return resolved;
+    }
+
+    // Only the most recent successful conversion is retained on each thread.
+    [System.ThreadStatic]
+    private static (TimeZoneInfo? Zone, DateTime Local, DateTimeOffset Utc) _lastBoundary;
+
+    private static DateTimeOffset ResolveUncached(DateTime localStart, TimeZoneInfo tz)
+    {
         // Some historical time-zone transitions skipped local midnight. In that case, the
         // first representable instant in the month is the first valid local minute.
         while (tz.IsInvalidTime(localStart))
@@ -187,5 +201,28 @@ public static class DateTimeOffsetsMonthsExtension
         }
 
         return new DateTimeOffset(utcStart, TimeSpan.Zero);
+    }
+
+    private static DateTimeOffset ShiftMonthStart(DateTimeOffset dateTimeOffset, int monthOffset)
+    {
+        (int year, int month, _) = dateTimeOffset.DateTime;
+
+        // Preserve the original validation order near the representable limits.
+        if (year is 1 or 9999)
+            return dateTimeOffset.ToStartOfMonth().AddMonths(monthOffset);
+
+        int target = month + monthOffset;
+        if (target > 12)
+        {
+            target -= 12;
+            year++;
+        }
+        else if (target < 1)
+        {
+            target += 12;
+            year--;
+        }
+
+        return new DateTimeOffset(year, target, 1, 0, 0, 0, dateTimeOffset.Offset);
     }
 }
