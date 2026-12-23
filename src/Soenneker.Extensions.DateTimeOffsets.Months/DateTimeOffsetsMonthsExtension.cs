@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics.Contracts;
 using System.Runtime.CompilerServices;
+using Soenneker.Extensions.TimeZoneInfos;
 
 namespace Soenneker.Extensions.DateTimeOffsets.Months;
 
@@ -171,7 +172,7 @@ public static class DateTimeOffsetsMonthsExtension
         if (ReferenceEquals(_lastBoundary.Zone, tz) && _lastBoundary.Local == localStart)
             return _lastBoundary.Utc;
 
-        DateTimeOffset resolved = ResolveUncached(localStart, tz);
+        DateTimeOffset resolved = tz.ResolveLocalBoundaryToUtc(localStart);
         _lastBoundary = (tz, localStart, resolved);
         return resolved;
     }
@@ -179,29 +180,6 @@ public static class DateTimeOffsetsMonthsExtension
     // Only the most recent successful conversion is retained on each thread.
     [System.ThreadStatic]
     private static (TimeZoneInfo? Zone, DateTime Local, DateTimeOffset Utc) _lastBoundary;
-
-    private static DateTimeOffset ResolveUncached(DateTime localStart, TimeZoneInfo tz)
-    {
-        // Some historical time-zone transitions skipped local midnight. In that case, the
-        // first representable instant in the month is the first valid local minute.
-        while (tz.IsInvalidTime(localStart))
-            localStart = localStart.AddMinutes(1);
-
-        DateTime utcStart;
-
-        if (tz.IsAmbiguousTime(localStart))
-        {
-            TimeSpan[] offsets = tz.GetAmbiguousTimeOffsets(localStart);
-            TimeSpan earlierOffset = offsets[0] >= offsets[1] ? offsets[0] : offsets[1];
-            utcStart = DateTime.SpecifyKind(localStart - earlierOffset, DateTimeKind.Utc);
-        }
-        else
-        {
-            utcStart = TimeZoneInfo.ConvertTimeToUtc(localStart, tz);
-        }
-
-        return new DateTimeOffset(utcStart, TimeSpan.Zero);
-    }
 
     private static DateTimeOffset ShiftMonthStart(DateTimeOffset dateTimeOffset, int monthOffset)
     {
